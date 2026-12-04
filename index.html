@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Interview Coach – Demo</title>
+<style>
+:root{--bg:#f5f7ff;--surface:#fff;--text:#12183a;--muted:#55608c;--line:rgba(30,41,99,.15);--p:#7c3aed;--b:#2563eb;--ok:#059669;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#060b24;--surface:rgba(255,255,255,.07);--text:#e8ecff;--muted:#9aa5d1;--line:rgba(255,255,255,.15);--p:#8b5cf6;--b:#3b82f6;--ok:#34d399;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#060b24;--surface:rgba(255,255,255,.07);--text:#e8ecff;--muted:#9aa5d1;--line:rgba(255,255,255,.15);--p:#8b5cf6;--b:#3b82f6;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box;margin:0}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{min-height:100%;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(ellipse at top left,rgba(139,92,246,.25),transparent 55%),radial-gradient(ellipse at bottom right,rgba(59,130,246,.2),transparent 55%),var(--bg);background-color:var(--bg)}
+h1,h2,h3{line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{width:min(960px,92%);margin:0 auto;padding:0 0 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.1rem;background:none;border:0}
+.logo span{background:linear-gradient(90deg,var(--p),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.btn:hover{border-color:var(--b)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pri{background:linear-gradient(135deg,var(--p),var(--b));color:#fff;border-color:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(12px)}
+.demo{margin:8px 0 28px;padding:10px 14px;border-radius:12px;border:1px dashed var(--p);color:var(--muted);font-size:.9rem}
+.hero{padding:36px 0}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);max-width:16ch}
+.hero p{color:var(--muted);max-width:56ch;margin:16px 0 24px}
+.grad{background:linear-gradient(90deg,var(--p),#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.tile strong{display:block;font-size:1.7rem}
+.tile span,.muted{color:var(--muted);font-size:.9rem}
+h2.s{font-size:1.1rem;margin:26px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.chip[aria-pressed="true"],.nv[aria-current="true"]{border-color:var(--p);background:rgba(139,92,246,.22)}
+label.ck{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}
+.form label{display:grid;gap:6px;font-size:.88rem;font-weight:600}
+select,.inp{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}
+.inp{min-width:0;flex:1 1 200px}
+.alert{margin:14px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--bad);color:var(--bad)}
+.quiz{display:grid;grid-template-columns:1fr 230px;gap:16px;align-items:start}
+.q{font-size:1.2rem;margin:8px 0 18px}
+.opt{display:block;width:100%;text-align:left;padding:13px 15px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.opt:hover:not(:disabled){border-color:var(--b)}
+.opt.sel{border-color:var(--p)}
+.opt.ok{border-color:var(--ok);background:rgba(16,185,129,.15)}
+.opt.bad{border-color:var(--bad);background:rgba(239,68,68,.14)}
+.why{margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line)}
+.navg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.nv{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:none}
+.nv.done{background:rgba(16,185,129,.2)}
+.nv.flag{border-color:#fbbf24}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),#22d3ee)}
+.ok-t{color:var(--ok)}.bad-t{color:var(--bad)}
+.hist{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:9}
+.ov .card{background:var(--bg);max-width:420px}
+@media(max-width:760px){.quiz{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="logo" data-act="home" aria-label="AI Interview Coach home">🎯 <span>AI Interview Coach</span></button>
+    <nav class="nav" aria-label="Main">
+      <button class="btn" data-act="setup">Practice</button>
+      <button class="btn" data-act="history">My results</button>
+      <button class="btn" data-act="theme" aria-label="Switch light or dark mode">◐ Theme</button>
+    </nav>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+<script>
+const LV = {HS:"High School (Class 9–10)",SS:"Senior Secondary (Class 11–12)",UG:"Undergraduate",PG:"Postgraduate"};
+const COURSES = {
+  HS:{"Class 9":0,"Class 10":0},
+  SS:{"Science (PCM)":["Physics","Chemistry","Mathematics","Computer Science"],"Science (PCB)":["Physics","Chemistry","Biology"],"Commerce":["Accountancy","Economics","Mathematics"],"Arts and Humanities":["Economics","History"]},
+  UG:{"B.Tech Computer Science":["Java","OOPs","C","C++","Python","DBMS","DSA","Operating Systems","Computer Networks","Aptitude","HR Interview"],"BCA":["Java","OOPs","C","C++","Python","DBMS","DSA","Aptitude","HR Interview"],"BA":["History"],"B.Com":["Financial Accounting","Aptitude","HR Interview"],"BBA":["Financial Accounting","Aptitude","HR Interview"]},
+  PG:{"MCA":["Machine Learning"],"MBA":["Financial Management","Research Methodology"],"M.Tech":["Machine Learning","Research Methodology"]}
+};
+// [level, subject, topic, difficulty, question, options, correct index, explanation]
+const BANK = [
+["HS","Mathematics","Algebra","easy","What is the value of x in 2x + 6 = 14?",["2","4","6","8"],1,"Subtract 6 from both sides to get 2x = 8, so x = 4."],
+["HS","Mathematics","Algebra","easy","Which is the factorised form of x² − 9?",["(x − 3)²","(x + 3)²","(x − 3)(x + 3)","(x − 9)(x + 1)"],2,"It is a difference of squares: a² − b² = (a − b)(a + b)."],
+["HS","Mathematics","Geometry","easy","What is the sum of the interior angles of a triangle?",["90°","180°","270°","360°"],1,"The three interior angles of any triangle add up to 180°."],
+["HS","Mathematics","Geometry","medium","What is the area of a circle of radius 7 cm (use π = 22/7)?",["44 cm²","154 cm²","308 cm²","49 cm²"],1,"Area = πr² = 22/7 × 49 = 154 cm²."],
+["HS","Science","Physics","easy","What is the SI unit of force?",["Joule","Newton","Watt","Pascal"],1,"Force is measured in newtons (N); 1 N = 1 kg·m/s²."],
+["HS","Science","Physics","medium","A car covers 120 km in 2 hours at constant speed. What is its speed?",["40 km/h","60 km/h","80 km/h","240 km/h"],1,"Speed = distance ÷ time = 120 ÷ 2 = 60 km/h."],
+["HS","Science","Chemistry","easy","What is the chemical formula of water?",["CO2","H2O","O2","NaCl"],1,"A water molecule has two hydrogen atoms and one oxygen atom."],
+["HS","Science","Chemistry","medium","What is the pH of a neutral solution at 25 °C?",["0","5","7","14"],2,"Pure water is neutral with a pH of 7; below 7 is acidic, above 7 is basic."],
+["HS","Science","Biology","easy","Which cell organelle is called the powerhouse of the cell?",["Nucleus","Ribosome","Mitochondria","Golgi body"],2,"Mitochondria release energy from food through cellular respiration."],
+["HS","Science","Biology","easy","Which gas do plants take in for photosynthesis?",["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],1,"Plants use carbon dioxide, water and sunlight to make glucose and oxygen."],
+["HS","English","Grammar","easy","Choose the correct sentence.",["She go to school daily.","She goes to school daily.","She going to school daily.","She gone to school daily."],1,"In the present simple, a third-person singular subject takes a verb ending in -s: goes."],
+["SS","Physics","Electrostatics","easy","What is the SI unit of electric charge?",["Ampere","Volt","Coulomb","Ohm"],2,"Electric charge is measured in coulombs (C)."],
+["SS","Physics","Mechanics","medium","According to Newton’s second law, force equals:",["mass × velocity","mass × acceleration","mass ÷ acceleration","velocity ÷ time"],1,"F = m × a: force is mass times acceleration."],
+["SS","Chemistry","Organic Chemistry","easy","Which functional group is present in alcohols?",["–COOH","–OH","–CHO","–NH2"],1,"Alcohols contain the hydroxyl group (–OH)."],
+["SS","Chemistry","Redox","medium","What is the oxidation state of Mn in KMnO4?",["+2","+4","+6","+7"],3,"K is +1 and four oxygens total −8, so Mn must be +7."],
+["SS","Mathematics","Calculus","easy","What is the derivative of sin x?",["cos x","−cos x","−sin x","tan x"],0,"d/dx (sin x) = cos x."],
+["SS","Mathematics","Calculus","medium","What is the integral of 2x with respect to x?",["x² + C","2x² + C","x + C","2 + C"],0,"The integral of 2x is x² + C."],
+["SS","Biology","Genetics","easy","Which nitrogenous base is found in RNA but not in DNA?",["Thymine","Uracil","Adenine","Guanine"],1,"RNA has uracil in place of thymine."],
+["SS","Computer Science","Python","easy","Which of these is a mutable data type in Python?",["tuple","string","list","int"],2,"Lists can be changed after creation; tuples, strings and ints cannot."],
+["SS","Computer Science","SQL","medium","Which SQL command quickly removes all rows but keeps the table structure?",["DROP","TRUNCATE","ALTER","RENAME"],1,"TRUNCATE empties the table; DROP would delete the table itself."],
+["SS","Accountancy","Basics","easy","In double-entry bookkeeping, every transaction affects:",["One account","At least two accounts","Only cash","Only the ledger"],1,"Each transaction has a debit and a credit, so at least two accounts change."],
+["SS","Economics","Microeconomics","easy","When the price of a normal good rises, its quantity demanded generally:",["Rises","Falls","Stays the same","Doubles"],1,"This is the law of demand: higher price, lower quantity demanded."],
+["UG","Python","Lists and Dictionaries","easy","What does len([1, 2, 3]) return?",["2","3","4","An error"],1,"len() returns the number of items in the list, which is 3."],
+["UG","Python","Data Types","medium","What is the output of print(type([]))?",["&lt;class 'tuple'&gt;","&lt;class 'list'&gt;","&lt;class 'dict'&gt;","&lt;class 'set'&gt;"],1,"[] is an empty list, so its type is list."],
+["UG","DBMS","SQL Queries","easy","Which SQL clause filters rows before they are grouped?",["HAVING","WHERE","ORDER BY","LIMIT"],1,"WHERE filters rows before GROUP BY; HAVING filters the groups afterwards."],
+["UG","DBMS","Keys","medium","A primary key can contain:",["Duplicate values","NULL values","Unique non-NULL values","Only text"],2,"A primary key must uniquely identify each row and cannot be NULL."],
+["UG","DSA","Searching","easy","What is the time complexity of binary search on a sorted array?",["O(n)","O(log n)","O(n log n)","O(1)"],1,"Each step halves the search range, giving O(log n)."],
+["UG","DSA","Stacks and Queues","easy","Which data structure follows LIFO order?",["Queue","Stack","Array","Tree"],1,"A stack removes the most recently added item first (last in, first out)."],
+["UG","Operating Systems","Deadlocks","medium","Which of these is NOT a necessary condition for deadlock?",["Mutual exclusion","Hold and wait","Resource preemption","Circular wait"],2,"Deadlock needs NO preemption. If resources could be taken away, the deadlock could be broken."],
+["UG","Computer Networks","OSI Model","easy","Which OSI layer is responsible for routing packets?",["Data Link","Network","Transport","Session"],1,"The Network layer (layer 3) handles logical addressing and routing."],
+["UG","Computer Networks","DNS and HTTP","easy","Which protocol is used to load web pages securely?",["HTTP","FTP","HTTPS","SMTP"],2,"HTTPS is HTTP over TLS, which encrypts the connection."],
+["UG","Aptitude","Percentages","easy","What is 20% of 250?",["25","40","50","60"],2,"20% of 250 = 0.20 × 250 = 50."],
+["UG","Aptitude","Time and Work","medium","If 6 workers finish a job in 10 days, how many days will 12 workers take?",["5","10","20","15"],0,"Total work = 60 worker-days. With 12 workers: 60 ÷ 12 = 5 days."],
+["UG","HR Interview","Teamwork","easy","A teammate misses a deadline that affects you. What is the best first step?",["Complain to the manager","Talk to them privately to understand the problem","Do their work silently","Ignore it"],1,"Understanding the cause first is respectful and often solves the issue without conflict."],
+["UG","Financial Accounting","Basics","easy","Which is the basic accounting equation?",["Assets = Liabilities + Equity","Assets = Revenue − Expenses","Equity = Assets + Liabilities","Liabilities = Assets + Equity"],0,"What a business owns (assets) is financed by what it owes (liabilities) plus owners’ equity."],
+["PG","Machine Learning","Basics","easy","Which type of learning uses labelled training data?",["Unsupervised learning","Supervised learning","Clustering","Dimensionality reduction"],1,"Supervised learning learns from inputs paired with known labels."],
+["PG","Machine Learning","Model Evaluation","medium","Regularization mainly helps to reduce:",["Underfitting","Overfitting","Missing data","Class imbalance"],1,"Regularization penalises complexity so the model generalises better to new data."],
+["PG","Financial Management","Capital Budgeting","medium","A project has a positive NPV. Generally, it should be:",["Rejected","Accepted","Ignored","Delayed forever"],1,"A positive NPV means the project is expected to add value, so it is usually accepted."],
+["PG","Research Methodology","Hypothesis Testing","medium","A null hypothesis usually states that there is:",["A significant effect","No effect or no difference","A guaranteed result","A causal link"],1,"The null hypothesis is the default claim of no effect, which the test tries to reject."],
+["HS","Social Science","History","easy","Who was the first Prime Minister of independent India?",["Sardar Patel","Jawaharlal Nehru","Lal Bahadur Shastri","Rajendra Prasad"],1,"Jawaharlal Nehru became India’s first Prime Minister on 15 August 1947."],
+["SS","History","Modern India","easy","Who led the Dandi March of 1930?",["Jawaharlal Nehru","Mahatma Gandhi","Subhas Chandra Bose","Bhagat Singh"],1,"Mahatma Gandhi led the Salt March from Sabarmati Ashram to Dandi to protest the salt tax."],
+["SS","History","World History","medium","The French Revolution began in which year?",["1776","1789","1815","1848"],1,"The French Revolution began in 1789 with the storming of the Bastille."],
+["UG","History","Modern India","easy","In which year did India gain independence from British rule?",["1942","1945","1947","1950"],2,"India became independent on 15 August 1947."],
+["UG","History","Ancient India","easy","Who founded the Maurya Empire?",["Ashoka","Chandragupta Maurya","Bindusara","Harshavardhana"],1,"Chandragupta Maurya founded the empire around 321 BCE; Ashoka was his grandson."],
+["UG","History","Medieval India","medium","Who founded the Mughal Empire in India after the First Battle of Panipat in 1526?",["Akbar","Babur","Humayun","Shah Jahan"],1,"Babur defeated Ibrahim Lodi at Panipat in 1526 and established Mughal rule."],
+["UG","Java","OOP Concepts","easy","Which keyword is used to inherit a class in Java?",["implements","extends","inherits","super"],1,"A class inherits another class with extends; implements is used for interfaces."],
+["UG","Java","Arrays","easy","What is the default value of an element in a new int array in Java?",["null","0","1","Undefined"],1,"Elements of an int array are automatically initialised to 0."],
+["UG","Java","Strings","medium","Which statement about Java Strings is correct?",["Strings are mutable","Strings are immutable","Strings are primitive types","Strings cannot be compared"],1,"A String object cannot be changed after creation; operations return a new String."],
+["UG","Java","Exception Handling","medium","Which block runs whether or not an exception occurs?",["try","catch","finally","throw"],2,"The finally block runs after try and catch regardless of the outcome."],
+["UG","Java","Collections","easy","Which collection does NOT allow duplicate elements?",["ArrayList","LinkedList","HashSet","Vector"],2,"A Set, such as HashSet, stores only unique elements."],
+["UG","OOPs","Pillars of OOP","easy","Which OOP concept means wrapping data and methods together in one unit?",["Inheritance","Encapsulation","Polymorphism","Abstraction"],1,"Encapsulation bundles data with the methods that use it and can restrict direct access."],
+["UG","OOPs","Pillars of OOP","easy","Hiding internal details and showing only essential features is called:",["Abstraction","Inheritance","Overriding","Composition"],0,"Abstraction exposes only what is necessary and hides the implementation."],
+["UG","OOPs","Polymorphism","medium","Method overloading is an example of:",["Runtime polymorphism","Compile-time polymorphism","Encapsulation","Inheritance"],1,"Overloaded methods are chosen by the compiler from the argument types, so it is compile-time polymorphism."],
+["UG","OOPs","Inheritance","easy","Which relationship does “a Dog is an Animal” describe?",["Association","Inheritance","Aggregation","Dependency"],1,"An “is-a” relationship is modelled with inheritance."],
+["UG","C","Pointers","easy","Which operator gives the address of a variable in C?",["*","&amp;","-&gt;","%"],1,"The &amp; operator returns the address of a variable; * dereferences a pointer."],
+["UG","C","Basics","easy","Which function is commonly used to print output in C?",["cout","printf","echo","print"],1,"printf() from stdio.h prints formatted output; cout belongs to C++."],
+["UG","C","Arrays","medium","If int a[5] is declared in C, what is the index of the last element?",["5","4","6","It depends on the compiler"],1,"Array indexing starts at 0, so valid indexes are 0 to 4."],
+["UG","C","Memory Management","medium","Which function allocates memory dynamically in C?",["malloc()","alloc()","new","create()"],0,"malloc() allocates a block of memory at run time; new belongs to C++."],
+["UG","C++","Memory Management","easy","Which operator is used to allocate memory dynamically in C++?",["malloc","new","alloc","create"],1,"new allocates memory and calls the constructor; delete releases it."],
+["UG","C++","STL","easy","What does STL stand for in C++?",["Standard Template Library","Simple Type Language","Structured Template Logic","Standard Type Library"],0,"The STL provides containers, algorithms and iterators as templates."],
+["UG","C++","OOP","easy","Which access specifier is the default for members of a C++ class?",["public","private","protected","friend"],1,"Members of a class are private by default; members of a struct are public by default."],
+["UG","C++","Pointers","medium","What is printed by: int x = 5; int *p = &amp;x; cout &lt;&lt; *p;",["The address of x","5","A garbage value","A compile error"],1,"*p dereferences the pointer, giving the value stored in x, which is 5."]
+];
+
+const $app = document.getElementById("app");
+const L = "ABCD";
+let S = {view:"home", err:"", setup:{lv:null, course:null, sub:null, topics:[], extra:[], diff:"mixed", count:"10", unl:false, mode:"practice", src:"ai", busy:false}, quiz:null, result:null};
+
+function load(){ try{ return JSON.parse(localStorage.getItem("aic-demo-history")||"[]"); }catch(e){ return []; } }
+function save(list){ try{ localStorage.setItem("aic-demo-history", JSON.stringify(list.slice(0,30))); }catch(e){} }
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+let SM = null;
+try{ if(window.claude && claude.use) claude.use("sample").then(x=>{ SM=x; if(S.view==="setup") render(); }).catch(()=>{}); }catch(e){}
+const HSX = ["Mathematics","Science","English","Social Science","Hindi","Computer Applications"];
+const uniq = a => [...new Set(a)];
+const subjectsFor = (lv, course) => {
+  const have = uniq(BANK.filter(q=>q[0]===lv).map(q=>q[1]));
+  const names = course ? COURSES[lv][course] : uniq(Object.values(COURSES[lv]).filter(Array.isArray).flat());
+  return uniq([...(Array.isArray(names)?names:[]), ...(lv==="HS"?HSX:[]), ...(course&&Array.isArray(names)?[]:have)]);
+};
+const topicsFor = (lv, sub) => {
+  const rows = BANK.filter(q=>q[0]===lv && q[1]===sub);
+  return uniq(rows.map(q=>q[2])).map(t=>[t, rows.filter(q=>q[2]===t).length]);
+};
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const chip = (act, v, label, on) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+const fmt = s => `${Math.floor(s/60)}m ${s%60}s`;
+
+async function aiQs(n){
+  const s=S.setup, z=S.quiz, seen=(z?z.qs:[]).slice(-40).map(q=>q[4].slice(0,60)).join(" | ");
+  const tp=s.topics.length?s.topics.join("; "):"a broad spread of important chapters";
+  const r=await SM.json(`You are an exam and interview question writer. Write ${n} new, accurate multiple-choice questions.
+Student level: ${LV[s.lv]}${s.course?", "+s.course:""}
+Subject: ${s.sub}
+Chapters/topics (spread questions across them): ${tp}
+Difficulty: ${s.diff==="mixed"?"a mix of easy, medium and hard":s.diff}
+Do not repeat or rephrase these earlier questions: ${seen||"none"}
+Return ONLY a JSON array. Each item: {"topic":"chapter name","difficulty":"easy|medium|hard","q":"question","options":["A","B","C","D"],"answer":0,"why":"1-2 sentence explanation"}. Exactly 4 options, one correct; "answer" is its 0-based index. Plain text only, no markdown.`,{cache:false});
+  return (Array.isArray(r)?r:[]).filter(x=>x&&x.q&&Array.isArray(x.options)&&x.options.length===4&&x.answer>=0&&x.answer<4)
+    .map(x=>[s.lv,s.sub,esc(x.topic||tp.split(";")[0]),x.difficulty||"medium",esc(x.q),x.options.map(o=>esc(o)),+x.answer,esc(x.why||"")]);
+}
+async function fill(){
+  const z=S.quiz; if(!z||z.busy||z.src!=="ai") return;
+  while(S.quiz===z && z.qs.length<Math.min(z.target,z.i+8)){
+    z.busy=true; if(S.view==="quiz") render();
+    try{
+      const got=await aiQs(Math.min(10,z.target-z.qs.length)); if(S.quiz!==z) return; if(!got.length) throw 0;
+      z.qs.push(...got); z.ans.push(...got.map(()=>null)); z.marked.push(...got.map(()=>false)); z.fail=false;
+    }catch(e){ z.fail=true; z.busy=false; if(S.quiz===z&&S.view==="quiz") render(); return; }
+    z.busy=false; if(S.quiz===z&&S.view==="quiz") render();
+  }
+}
+function viewGen(){ return `<div class="card" style="margin-top:30px"><h2>Generating your questions…</h2><p class="muted">Writing fresh MCQs for ${esc(S.setup.sub)}. This takes a few seconds.</p></div>`; }
+
+function viewHome(){
+  const h = load(), avg = h.length ? Math.round(h.reduce((s,r)=>s+r.accuracy,0)/h.length) : null;
+  return `<div class="demo">Choose any subject and chapter, and decide how many MCQs you want, or go unlimited. AI writes fresh questions on demand in the published version; a built-in sample set is the offline fallback. Results are saved only in this browser.</div>
+  <section class="hero"><h1>Master every interview with <span class="grad">smart MCQs</span></h1>
+  <p>Practice multiple-choice questions from Class 9 to postgraduate. Pick your level, course, subject and any chapters (or type your own), then learn from instant explanations or take a mock test.</p>
+  <div class="row"><button class="btn pri" data-act="setup">Start practicing</button><button class="btn" data-act="history">My results</button></div></section>
+  <div class="grid">
+    <div class="card tile"><strong>${BANK.length}</strong><span>Sample MCQs in this demo</span></div>
+    <div class="card tile"><strong>${Object.keys(LV).length}</strong><span>Levels: school to postgraduate</span></div>
+    <div class="card tile"><strong>${h.length}</strong><span>Tests you completed here</span></div>
+    <div class="card tile"><strong>${avg===null?"–":avg+"%"}</strong><span>Your average accuracy</span></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Practice mode</h3><p class="muted">See the correct answer and explanation right after each question.</p></div>
+    <div class="card"><h3>Mock mode</h3><p class="muted">No answers shown until you submit, then a full evaluation.</p></div>
+    <div class="card"><h3>Topic-wise results</h3><p class="muted">Find your weak topics after every test.</p></div>
+  </div>`;
+}
+
+function viewSetup(){
+  const s=S.setup, ai=!!SM;
+  const opt=(v,x,cur)=>`<option value="${v}" ${String(cur)===v?"selected":""}>${x}</option>`;
+  let h=`<h1>Set up your test</h1>${S.err?`<p class="alert" role="alert">${S.err}</p>`:""}
+  <h2 class="s">1. Your level</h2><div class="chips">${Object.entries(LV).map(([k,n])=>chip("lv",k,n,s.lv===k)).join("")}</div>`;
+  if(s.lv){
+    const subs=subjectsFor(s.lv,s.course);
+    h+=`<h2 class="s">2. Your course</h2><div class="chips">${chip("course","","All courses",!s.course)}${Object.keys(COURSES[s.lv]).map(c=>chip("course",c,c,s.course===c)).join("")}</div>
+    <h2 class="s">3. Subject <span class="muted">(pick one, or type any subject)</span></h2><div class="chips">${subs.map(n=>chip("sub",n,n,s.sub===n)).join("")}${s.sub&&!subs.includes(s.sub)?chip("sub",esc(s.sub),esc(s.sub),true):""}</div>
+    <div class="row" style="margin-top:10px"><input id="csub" class="inp" placeholder="Any other subject, e.g. Statistics" maxlength="60"><button class="btn" data-act="csub">Use this subject</button></div>`;
+  }
+  if(s.sub){
+    const bank=topicsFor(s.lv,s.sub), cnt=Object.fromEntries(bank), all=uniq([...bank.map(x=>x[0]),...s.extra]), allOn=all.length&&all.every(x=>s.topics.includes(x));
+    h+=`<h2 class="s">4. Chapters / topics in ${esc(s.sub)} <span class="muted">(none selected = all chapters)</span></h2><div class="card">
+    ${all.length?`<label class="ck"><input type="checkbox" data-act="all" ${allOn?"checked":""}> Select all</label>`:`<p class="muted">No chapters listed yet. Add your own below${ai?" or tap “Suggest chapters”":""}.</p>`}
+    ${all.map(x=>`<label class="ck"><input type="checkbox" data-act="topic" data-v="${esc(x)}" ${s.topics.includes(x)?"checked":""}> ${esc(x)} ${cnt[x]?`<span class="muted">(${cnt[x]} sample)</span>`:""}</label>`).join("")}
+    <div class="row" style="margin-top:12px"><input id="ctopic" class="inp" placeholder="Add your own chapter / topic" maxlength="80"><button class="btn" data-act="addtopic">Add</button>${ai?`<button class="btn" data-act="suggest" ${s.busy?"disabled":""}>${s.busy?"Finding…":"✨ Suggest chapters (AI)"}</button>`:""}</div></div>
+    <h2 class="s">5. Configure</h2><div class="card form">
+    <label>Difficulty<select data-f="diff">${opt("mixed","Mixed",s.diff)}${opt("easy","Easy",s.diff)}${opt("medium","Medium",s.diff)}${opt("hard","Hard (AI only)",s.diff)}</select></label>
+    <label>Number of questions<input class="inp" type="number" min="1" max="500" data-f="count" value="${esc(s.count)}" ${s.unl?"disabled":""}></label>
+    <label class="ck" style="border:0"><input type="checkbox" data-f="unl" ${s.unl?"checked":""}> Unlimited: keep going until I submit</label>
+    <label>Mode<select data-f="mode">${opt("practice","Practice (instant feedback)",s.mode)}${opt("mock","Mock (results at the end)",s.mode)}</select></label>
+    <label>Questions from<select data-f="src">${opt("ai","AI: any chapter, unlimited",s.src)}${opt("bank","Built-in sample set",s.src)}</select></label>
+    <button class="btn pri" data-act="start">Start test</button></div>
+    ${ai?"":`<p class="muted" style="margin-top:8px">AI questions work only in the published claude.ai version. Here the built-in sample set is used.</p>`}`;
+  }
+  return h;
+}
+
+function viewQuiz(){
+  const z = S.quiz, T = isFinite(z.target)?z.target:"∞", q = z.qs[z.i], a = z.ans[z.i], practice = z.mode==="practice", locked = practice && a!==null;
+  const opts = q[5].map((t,k)=>{
+    let c = "opt";
+    if(locked){ if(k===q[6]) c+=" ok"; else if(k===a) c+=" bad"; } else if(a===k) c+=" sel";
+    return `<button class="${c}" data-act="pick" data-v="${k}" ${locked?"disabled":""}><b>${L[k]}</b> ${t}</button>`;
+  }).join("");
+  const answered = z.ans.filter(x=>x!==null).length;
+  return `<div class="quiz"><section class="card">
+    <p class="muted">${q[1]} · ${q[2]} · Question ${z.i+1} of ${T}</p><h1 class="q">${q[4]}</h1>${opts}
+    ${locked?`<div class="why" role="status"><b class="${a===q[6]?"ok-t":"bad-t"}">${a===q[6]?"Correct!":"Incorrect. Correct answer: "+L[q[6]]}</b><p>${q[7]}</p></div>`:""}
+    <div class="row" style="margin-top:20px"><button class="btn" data-act="prev" ${z.i===0?"disabled":""}>Previous</button>
+    <button class="btn" data-act="mark">${z.marked[z.i]?"⚑ Marked":"⚐ Mark for review"}</button>
+    ${z.i<z.qs.length-1||(z.src==="ai"&&z.qs.length<z.target)?`<button class="btn pri" data-act="next" ${z.i>=z.qs.length-1&&z.busy?"disabled":""}>${z.i>=z.qs.length-1&&z.busy?"Loading…":"Next"}</button>`:`<button class="btn pri" data-act="ask">Submit test</button>`}</div>
+    ${z.fail&&z.i>=z.qs.length-1?`<p class="alert">Couldn’t load more questions. <button class="btn" data-act="retry">Retry</button> or submit what you have.</p>`:""}</section>
+    <aside class="card"><p class="muted">${answered} of ${T} answered</p><div class="navg">${z.qs.map((_,k)=>`<button class="nv ${z.ans[k]!==null?"done":""} ${z.marked[k]?"flag":""}" data-act="go" data-v="${k}" aria-label="Question ${k+1}" ${k===z.i?'aria-current="true"':""}>${k+1}</button>`).join("")}</div>
+    <button class="btn pri" style="width:100%" data-act="ask">Submit test</button></aside></div>
+    ${z.confirm?`<div class="ov" role="dialog" aria-modal="true"><div class="card"><h2>Submit your test?</h2><p class="muted">You answered ${answered}${isFinite(z.target)?" of "+z.target:""} questions. You cannot change answers after submitting.</p><div class="row" style="margin-top:16px"><button class="btn" data-act="cancel">Keep going</button><button class="btn pri" data-act="submit">Submit</button></div></div></div>`:""}`;
+}
+
+function viewResult(){
+  const r = S.result;
+  const tiles = [["Score",`${r.correct}/${r.total}`],["Accuracy",r.accuracy+"%"],["Correct",r.correct],["Incorrect",r.incorrect],["Unattempted",r.unattempted],["Time taken",fmt(r.time)]];
+  return `<h1>${r.subject} result</h1><div class="grid">${tiles.map(([a,b])=>`<div class="card tile"><strong>${b}</strong><span>${a}</span></div>`).join("")}</div>
+  <h2 class="s">Topic-wise performance</h2><div class="card">${r.topics.map(t=>`<p>${t.name} (${t.c}/${t.n})</p><div class="bar" role="img" aria-label="${t.acc}% accuracy"><i style="width:${t.acc}%"></i></div>`).join("<br>")}</div>
+  <h2 class="s">Review answers</h2>${r.review.map((x,k)=>`<div class="card" style="margin-bottom:12px"><p class="muted">${x.topic}</p><p><b>${k+1}. ${x.q}</b></p>
+  <p class="${x.ok?"ok-t":"bad-t"}">${x.sel===null?"Not attempted":"Your answer: "+L[x.sel]+". "+x.opts[x.sel]}</p>${x.ok?"":`<p class="ok-t">Correct answer: ${L[x.right]}. ${x.opts[x.right]}</p>`}<p class="muted">${x.why}</p></div>`).join("")}
+  <div class="row"><button class="btn pri" data-act="setup">Take another test</button><button class="btn" data-act="home">Home</button></div>`;
+}
+
+function viewHistory(){
+  const h = load();
+  return `<h1>My results</h1><p class="muted">Saved only in this browser.</p>${h.length?h.map(r=>`<div class="card hist"><div><b>${r.subject}</b> <span class="muted">· ${r.mode} · ${new Date(r.date).toLocaleString()}</span></div><div><b>${r.correct}/${r.total}</b> (${r.accuracy}%)</div></div>`).join(""):`<p class="muted" style="margin-top:16px">No tests yet. Start your first practice test.</p>`}
+  <div class="row" style="margin-top:20px"><button class="btn pri" data-act="setup">Start practice</button>${h.length?`<button class="btn" data-act="clear">Clear results</button>`:""}</div>`;
+}
+
+function render(){
+  $app.innerHTML = {home:viewHome, gen:viewGen, setup:viewSetup, quiz:viewQuiz, result:viewResult, history:viewHistory}[S.view]();
+  const k=S.view+(S.quiz?":"+S.quiz.i:""); if(k!==render.k) window.scrollTo(0,0); render.k=k;
+}
+
+function submit(){
+  const z = S.quiz;
+  if(z.src==="ai" && (z.target===Infinity || z.qs.length<z.target)){ const n=Math.max(1,(z.max||0)+1); z.qs=z.qs.slice(0,n); z.ans=z.ans.slice(0,n); }
+  const total = z.qs.length, tm = {};
+  let correct = 0, attempted = 0;
+  const review = z.qs.map((q,k)=>{
+    const sel = z.ans[k], ok = sel===q[6];
+    const t = tm[q[2]] = tm[q[2]] || {name:q[2], c:0, n:0};
+    t.n++; if(sel!==null){ attempted++; } if(ok){ correct++; t.c++; }
+    return {topic:q[2], q:q[4], opts:q[5], sel, right:q[6], ok, why:q[7]};
+  });
+  const accuracy = Math.round(correct/total*1000)/10;
+  S.result = {subject:z.qs[0][1], mode:z.mode==="mock"?"Mock":"Practice", total, correct, incorrect:attempted-correct, unattempted:total-attempted,
+    accuracy, time:Math.round((Date.now()-z.t0)/1000), topics:Object.values(tm).map(t=>({...t, acc:Math.round(t.c/t.n*100)})), review};
+  save([{subject:S.result.subject, mode:S.result.mode, correct, total, accuracy, date:Date.now()}, ...load()]);
+  S.view = "result"; S.quiz = null; render();
+}
+
+const A = {
+  home(){ S.view="home"; render(); },
+  setup(){ S.view="setup"; S.err=""; render(); },
+  history(){ S.view="history"; render(); },
+  clear(){ save([]); render(); },
+  theme(){
+    const d = document.documentElement, dark = (d.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark";
+    d.dataset.theme = dark ? "light" : "dark";
+  },
+  lv(t){ S.setup = {...S.setup, lv:t.dataset.v, course:null, sub:null, topics:[], extra:[]}; S.err=""; render(); },
+  course(t){ S.setup.course = t.dataset.v || null; S.setup.sub=null; S.setup.topics=[]; S.setup.extra=[]; render(); },
+  sub(t){ S.setup.sub = t.dataset.v; S.setup.topics=[]; S.setup.extra=[]; S.err=""; render(); },
+  topic(t){ const a=S.setup.topics, v=t.dataset.v; S.setup.topics = a.includes(v)?a.filter(x=>x!==v):[...a,v]; render(); },
+  all(t){ S.setup.topics = t.checked ? uniq([...topicsFor(S.setup.lv,S.setup.sub).map(x=>x[0]),...S.setup.extra]) : []; render(); },
+  csub(){ const v=document.getElementById("csub").value.trim(); if(!v) return; Object.assign(S.setup,{sub:v,topics:[],extra:[]}); S.err=""; render(); },
+  addtopic(){ const v=document.getElementById("ctopic").value.trim(), s=S.setup; if(!v) return; if(!s.extra.includes(v)) s.extra.push(v); if(!s.topics.includes(v)) s.topics.push(v); render(); },
+  async suggest(){
+    const s=S.setup; s.busy=true; render();
+    try{
+      const r=await SM.json(`List 12 important chapters or topics of "${s.sub}" for a student at this level: ${LV[s.lv]}${s.course?", "+s.course:""}. Return ONLY a JSON array of short strings.`,{});
+      const have=topicsFor(s.lv,s.sub).map(x=>x[0]);
+      (Array.isArray(r)?r:[]).filter(x=>typeof x==="string").slice(0,15).forEach(x=>{ if(!s.extra.includes(x)&&!have.includes(x)) s.extra.push(x); });
+    }catch(e){ S.err="Couldn’t fetch chapters right now. You can still add your own."; }
+    s.busy=false; render();
+  },
+  async start(){
+    const s=S.setup, ai=s.src==="ai"&&SM, target=s.unl?Infinity:Math.max(1,Math.min(500,parseInt(s.count)||10));
+    if(!ai){
+      const pool = BANK.filter(q=>q[0]===s.lv && q[1]===s.sub && (!s.topics.length||s.topics.includes(q[2])) && (s.diff==="mixed"||q[3]===s.diff));
+      if(!pool.length){ S.err="No sample questions match these choices. Try Mixed difficulty or other chapters"+(SM?", or switch to AI questions.":"."); render(); return; }
+      const qs = shuffle(pool).slice(0, Math.min(pool.length,target));
+      S.quiz = {qs, ans:qs.map(()=>null), marked:qs.map(()=>false), i:0, max:0, mode:s.mode, t0:Date.now(), confirm:false, target:qs.length, src:"bank"};
+      S.view="quiz"; render(); return;
+    }
+    S.err=""; S.view="gen"; render();
+    const z={qs:[], ans:[], marked:[], i:0, max:0, mode:s.mode, t0:Date.now(), confirm:false, target, src:"ai", busy:true};
+    try{
+      const got=await aiQs(Math.min(5,target)); if(!got.length) throw 0;
+      z.qs.push(...got); z.ans.push(...got.map(()=>null)); z.marked.push(...got.map(()=>false));
+    }catch(e){ S.view="setup"; S.err="Couldn’t generate questions right now. Please try again, or switch the source to Built-in sample set."; render(); return; }
+    z.busy=false; S.quiz=z; S.view="quiz"; render(); fill();
+  },
+  pick(t){ const z=S.quiz; if(z.mode==="practice" && z.ans[z.i]!==null) return; z.ans[z.i] = +t.dataset.v; render(); },
+  mark(){ S.quiz.marked[S.quiz.i] = !S.quiz.marked[S.quiz.i]; render(); },
+  next(){ const z=S.quiz; if(z.i<z.qs.length-1) z.i++; z.max=Math.max(z.max||0,z.i); render(); fill(); },
+  retry(){ S.quiz.fail=false; fill(); },
+  prev(){ S.quiz.i--; render(); },
+  go(t){ const z=S.quiz; z.i = +t.dataset.v; z.max=Math.max(z.max||0,z.i); render(); },
+  ask(){ S.quiz.confirm = true; render(); },
+  cancel(){ S.quiz.confirm = false; render(); },
+  submit
+};
+
+document.addEventListener("click", e => { const t = e.target.closest("button[data-act]"); if(t && A[t.dataset.act]) A[t.dataset.act](t); });
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(t.dataset.f){ S.setup[t.dataset.f] = t.type==="checkbox" ? t.checked : t.value; if(t.dataset.f==="unl") render(); }
+  else if(t.dataset.act === "topic" || t.dataset.act === "all"){ A[t.dataset.act](t); }
+});
+render();
+</script>
+</body>
+</html>
